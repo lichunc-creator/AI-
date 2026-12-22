@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課堂搶答｜生成式AI：原理與護理應用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#12355b;background:#eaf6f0;background-image:radial-gradient(#cdeadd 1.6px,transparent 1.7px);background-size:22px 22px}
+.wrap{max-width:760px;margin:0 auto;padding:30px 16px 60px}
+h1{font-size:clamp(36px,8vw,54px);margin:0 0 8px;font-weight:900;line-height:1.2}
+.hl{background:linear-gradient(transparent 55%,#ffd3e2 55%,#ffd3e2 92%,transparent 92%);padding:0 2px}
+.sub{font-size:20px;color:#33506e;line-height:1.7;margin:0 0 20px}
+.card{background:#fff;border-radius:20px;padding:28px 24px 22px;margin:24px 0;position:relative;box-shadow:6px 6px 0 rgba(18,53,91,.12)}
+.card::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg);width:120px;height:27px;background:rgba(255,224,130,.9);border-radius:2px}
+label{display:block;font-size:19px;font-weight:800;margin:14px 0 6px}.star{color:#e03131}
+input{width:100%;font-size:20px;padding:14px 16px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd}
+input:focus{outline:3px solid #bfe8e2;border-color:#0d9488}
+.err{color:#c0392b;font-weight:700;display:none;margin-top:6px}
+.codeInput{text-align:center;font-size:42px;font-weight:900;letter-spacing:.35em;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+.opt{border:none;border-radius:22px;padding:34px 10px;font-family:inherit;cursor:pointer;box-shadow:6px 6px 0 rgba(18,53,91,.16);position:relative}
+.opt .letter{font-size:64px;font-weight:900;line-height:1;display:block}
+.opt .hint{font-size:18px;font-weight:800;color:#33506e}
+.opt:active{transform:scale(.97)}
+.a{background:#ffe9dd;color:#d9480f;transform:rotate(-1deg)}.b{background:#fff3d6;color:#b7791f;transform:rotate(.8deg)}
+.c{background:#e3efff;color:#1c5fb8;transform:rotate(.6deg)}.d{background:#efe7ff;color:#6a3df0;transform:rotate(-.8deg)}
+.opt:disabled{opacity:.45;cursor:default}.opt.chosen{outline:5px solid #12355b;opacity:1}
+.status{font-size:22px;font-weight:900;text-align:center;padding:20px;border-radius:18px;background:#fff;box-shadow:6px 6px 0 rgba(18,53,91,.12);line-height:1.7}
+.small{font-size:16px;color:#5b7186;text-align:center;line-height:1.7}
+.btn{display:block;width:100%;border:none;border-radius:999px;padding:16px;font-size:21px;font-weight:900;cursor:pointer;background:#0d9488;color:#fff;font-family:inherit;box-shadow:4px 4px 0 rgba(18,53,91,.18);margin-top:18px}
+.btn.white{background:#fff;color:#0d9488;border:2.5px solid #0d9488;box-shadow:none}
+</style></head><body><div class="wrap">
+<h1><span class="hl">課堂搶答</span> ⚡</h1>
+<p class="sub">老師出題後，輸入投影片上的 <b>4 位題號碼</b>，再按 A／B／C／D 搶答。每題每人只能送一次，按下就鎖定！</p>
+
+<div class="card"><h2 style="margin:4px 0">基本資料 <span class="star">＊必填</span></h2>
+<label>班級 <span class="star">＊</span></label><input id="cls" autocomplete="off">
+<label>學號 <span class="star">＊</span></label><input id="sid" autocomplete="off">
+<label>姓名 <span class="star">＊</span></label><input id="name" autocomplete="off">
+<div class="err" id="err1">班級、學號、姓名都要填喔！</div></div>
+
+<div class="card"><h2 style="margin:4px 0;text-align:center">題號碼（老師投影片上）</h2>
+<input id="code" class="codeInput" inputmode="numeric" maxlength="4" placeholder="0000">
+<div class="err" id="err2" style="text-align:center">請輸入 4 位題號碼</div>
+<p class="small" id="timer">輸入題號碼後開始計時，按下選項即送出</p></div>
+
+<div class="grid">
+<button class="opt a" data-opt="A"><span class="letter">A</span><span class="hint">選 A</span></button>
+<button class="opt b" data-opt="B"><span class="letter">B</span><span class="hint">選 B</span></button>
+<button class="opt c" data-opt="C"><span class="letter">C</span><span class="hint">選 C</span></button>
+<button class="opt d" data-opt="D"><span class="letter">D</span><span class="hint">選 D</span></button>
+</div>
+<div class="status" id="status">等老師出題中…</div>
+<button class="btn white" id="nextBtn" style="display:none">下一題（清除題號碼）</button>
+<button class="btn white" id="resetBtn">清除本機紀錄（換下一位學生）</button>
+<p class="small">護理學生｜生成式AI：原理與護理應用</p>
+</div>
+<script>
+var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSeHleRwj4Odg3jkvaCC1M7gLpCJmEAU7NwmPp3zNSf1QDh5OQ/formResponse";
+var ENTRY="entry.1074950931";
+var KEY="quiz-buzzer-v1";
+var state={};try{state=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+state.done=state.done||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+["cls","sid","name"].forEach(function(id){$(id).value=state[id]||"";$(id).oninput=function(){state[id]=$(id).value.trim();save();};});
+var startAt=null,timerInt=null;
+function fmt(s){return s.toFixed(1)+" 秒";}
+$("code").oninput=function(){
+  var code=$("code").value.trim();
+  if(/^\d{4}$/.test(code)&&!startAt){
+    startAt=Date.now();
+    timerInt=setInterval(function(){$("timer").textContent="⏱ 已用 "+fmt((Date.now()-startAt)/1000)+"，快按選項！";},100);
+    $("status").textContent="第 "+code+" 題：選好了就按下去！";
+  }
+  if(!/^\d{4}$/.test(code)){startAt=null;clearInterval(timerInt);$("timer").textContent="輸入題號碼後開始計時，按下選項即送出";}
+  refreshLock();
+};
+function refreshLock(){
+  var code=$("code").value.trim(),done=state.done[code];
+  document.querySelectorAll(".opt").forEach(function(b){
+    b.disabled=!!done;b.classList.toggle("chosen",done===b.dataset.opt);
+  });
+  if(done){$("status").innerHTML="✅ 第 "+code+" 題已送出：<b>"+done+"</b><br>等老師公布答案";$("nextBtn").style.display="block";}
+}
+document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+  var cls=$("cls").value.trim(),sid=$("sid").value.trim(),name=$("name").value.trim(),code=$("code").value.trim();
+  $("err1").style.display=(cls&&sid&&name)?"none":"block";
+  $("err2").style.display=/^\d{4}$/.test(code)?"none":"block";
+  if(!(cls&&sid&&name&&/^\d{4}$/.test(code)))return;
+  if(state.done[code])return;
+  var now=Date.now(),elapsed=startAt?(now-startAt)/1000:null;
+  var payload={type:"quiz",submissionId:"Q"+now+"-"+Math.random().toString(36).slice(2,8),
+    roundCode:code,className:cls,studentId:sid,studentName:name,answer:b.dataset.opt,
+    elapsedSec:elapsed,submittedAt:new Date(now).toISOString()};
+  var body=new URLSearchParams();body.append(ENTRY,JSON.stringify(payload));
+  fetch(FORM_URL,{method:"POST",mode:"no-cors",body:body}).catch(function(){});
+  state.done[code]=b.dataset.opt;save();
+  clearInterval(timerInt);
+  $("timer").textContent=elapsed!==null?("⏱ 用時 "+fmt(elapsed)):"已送出";
+  refreshLock();
+};});
+$("nextBtn").onclick=function(){$("code").value="";startAt=null;$("nextBtn").style.display="none";
+  $("status").textContent="等老師出題中…";$("timer").textContent="輸入題號碼後開始計時，按下選項即送出";refreshLock();$("code").focus();};
+$("resetBtn").onclick=function(){if(!window._r){window._r=true;$("resetBtn").textContent="確定清除？再按一次";return;}
+  try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+refreshLock();
+</script></body></html>
