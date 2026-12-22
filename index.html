@@ -6,56 +6,62 @@
 <title>AI 風險辨識互動學習</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#17324f;
- background:#eef7f1;background-image:radial-gradient(#cfe5d8 1.2px,transparent 1.3px);background-size:22px 22px}
-.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:clamp(30px,6vw,46px);margin:10px 0 4px;color:#123a5c}
-.sub{font-size:19px;color:#3d6472;margin:0 0 18px}
-.hl{background:linear-gradient(transparent 55%,#ffe58a 55%);padding:0 4px}
-.card{background:#fffdf6;border:2px solid #17324f;border-radius:14px;padding:20px;margin:18px 0;
- box-shadow:4px 5px 0 rgba(23,50,79,.18);position:relative}
-.tape:before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
- width:130px;height:26px;background:rgba(255,224,130,.75);border-left:2px dashed rgba(0,0,0,.12);border-right:2px dashed rgba(0,0,0,.12)}
-.note1{background:#fff7d6;transform:rotate(-.4deg)} .note2{background:#e3f4ff;transform:rotate(.4deg)}
-.note3{background:#ffe9ec;transform:rotate(-.3deg)} .note4{background:#e7f7e3;transform:rotate(.3deg)}
-label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px}
-input,textarea{width:100%;font-size:18px;padding:12px;border:2px solid #9db8c4;border-radius:10px;background:#fff;font-family:inherit}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#14304d;background:#f2f8f4}
+.topbar{height:14px;background:#0e9594}
+.wrap{max-width:900px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:clamp(32px,6vw,46px);margin:0 0 6px;color:#0b2a4a;font-weight:900;letter-spacing:.02em}
+.sub{font-size:20px;color:#0e7c7b;margin:0 0 20px;font-weight:700}
+.card{background:#fff;border-radius:16px;padding:22px 24px;margin:18px 0;border-left:8px solid #0e9594;
+ box-shadow:0 2px 10px rgba(11,42,74,.08);position:relative}
+.card h2{color:#0b2a4a}
+.note1{border-left-color:#e9b44c}.note2{border-left-color:#4a90d9}
+.note3{border-left-color:#d96a6a}.note4{border-left-color:#37b58a}
+label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px;color:#0b2a4a}
+input,textarea{width:100%;font-size:18px;padding:12px;border:1.5px solid #b9d4ce;border-radius:10px;background:#fbfefd;font-family:inherit}
 textarea{min-height:64px;resize:vertical}
-input:focus,textarea:focus{outline:3px solid #ffd95e;border-color:#17324f}
+input:focus,textarea:focus{outline:3px solid #bfe8e2;border-color:#0e9594}
+input:disabled,textarea:disabled{background:#eef3f1;color:#43586b}
 .err{color:#c0392b;font-weight:700;font-size:16px;margin-top:4px;display:none}
-.btn{display:inline-block;border:2px solid #17324f;border-radius:999px;padding:13px 26px;font-size:19px;font-weight:800;
- cursor:pointer;background:#ffd95e;color:#17324f;box-shadow:3px 3px 0 #17324f;margin:8px 8px 8px 0;font-family:inherit}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17324f}
-.btn.green{background:#37b58a;color:#fff}.btn.white{background:#fff}.btn.red{background:#e4572e;color:#fff}
-.caseBtn{display:block;width:100%;text-align:left;margin:14px 0;padding:18px;border:2px solid #17324f;border-radius:14px;
- font-size:21px;font-weight:800;cursor:pointer;color:#17324f;box-shadow:4px 4px 0 rgba(23,50,79,.25);font-family:inherit}
-.tag{display:inline-block;background:#e4572e;color:#fff;border-radius:999px;padding:3px 14px;font-size:16px;transform:rotate(-2deg)}
-.status{float:right;font-size:17px;background:#fff;border:2px dashed #37b58a;border-radius:999px;padding:3px 12px}
-.scenario{font-size:22px;line-height:1.75}
-.task{background:#17324f;color:#fff;border-radius:10px;padding:14px 18px;font-size:20px;line-height:1.6}
-.rubric{display:flex;gap:12px;flex-wrap:wrap}.rubric div{flex:1;min-width:150px;background:#fff;border:2px dashed #37b58a;border-radius:12px;padding:12px;font-size:18px;text-align:center}
-.big{font-size:44px;font-weight:900;color:#e4572e}
+.btn{display:inline-block;border:none;border-radius:999px;padding:13px 28px;font-size:19px;font-weight:800;
+ cursor:pointer;background:#0e9594;color:#fff;margin:8px 8px 8px 0;font-family:inherit}
+.btn:hover{filter:brightness(1.07)}
+.btn.green{background:#0e9594;color:#fff}.btn.white{background:#fff;color:#0b2a4a;border:2px solid #0e9594}
+.btn.red{background:#c2410c;color:#fff}
+.caseBtn{display:block;width:100%;text-align:left;margin:14px 0;padding:20px 22px;border:none;border-left:8px solid #0e9594;
+ border-radius:16px;background:#fff;font-size:22px;font-weight:800;cursor:pointer;color:#0b2a4a;
+ box-shadow:0 2px 10px rgba(11,42,74,.08);font-family:inherit}
+.caseBtn:hover{box-shadow:0 4px 16px rgba(11,42,74,.14)}
+.caseBtn.note1{border-left-color:#e9b44c}.caseBtn.note2{border-left-color:#4a90d9}
+.caseBtn.note3{border-left-color:#d96a6a}.caseBtn.note4{border-left-color:#37b58a}
+.tag{display:inline-block;color:#c0392b;font-weight:900;font-size:19px;letter-spacing:.04em}
+.status{float:right;font-size:17px;color:#0e7c7b;border:1.5px solid #0e9594;border-radius:999px;padding:3px 14px;background:#f2f8f4}
+#caseTitle{font-size:clamp(30px,5.5vw,38px);color:#0b2a4a;font-weight:900;margin:10px 0}
+.scenario{font-size:22px;line-height:1.8;color:#14304d}
+.task{background:#0b2a4a;color:#fff;border-radius:12px;padding:16px 20px;font-size:20px;line-height:1.65;font-weight:700}
+.rubric{display:flex;gap:12px;flex-wrap:wrap}.rubric div{flex:1;min-width:150px;background:#f2f8f4;border-top:5px solid #0e9594;border-radius:12px;padding:14px;font-size:18px;text-align:center;color:#0b2a4a}
+.big{font-size:48px;font-weight:900;color:#0e7c7b}
 .miss{color:#c0392b}.ok{color:#1e7d55}
-footer{text-align:center;color:#5b7a86;margin-top:30px;font-size:16px}
+footer{text-align:center;color:#5b7a86;margin-top:36px;font-size:16px;line-height:1.7}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<div class="topbar"></div>
 <div class="wrap">
- <h1>🔍 <span class="hl">AI 風險辨識</span>互動學習</h1>
+ <h1>AI 風險辨識互動學習</h1>
  <p class="sub">先不要急著找答案，請先找出「哪裡可能出問題？」四個案例，每案 10 分，合計 40 分。</p>
 
  <!-- 首頁：基本資料＋案例列表 -->
  <section id="home">
-  <div class="card tape">
-   <h2 style="margin-top:6px">✏️ 基本資料（必填）</h2>
+  <div class="card">
+   <h2 style="margin-top:6px">基本資料（必填）</h2>
    <label>班級 <input id="className" placeholder="例：護理四甲"></label><div class="err" id="e-className">請填班級</div>
    <label>學號 <input id="studentId" placeholder="例：B1234567"></label><div class="err" id="e-studentId">請填學號</div>
    <label>姓名 <input id="studentName" placeholder="例：王小明"></label><div class="err" id="e-studentName">請填姓名</div>
    <div class="rubric" style="margin-top:16px">
-    <div>🎯 風險辨識<br><b>4 分</b>（四個風險各 1 分）</div>
-    <div>💬 原因解釋<br><b>4 分</b>（說明為何有風險）</div>
-    <div>🛟 安全改善<br><b>2 分</b>（具體可行作法）</div>
+    <div>風險辨識<br><b>4 分</b>（四個風險各 1 分）</div>
+    <div>原因解釋<br><b>4 分</b>（說明為何有風險）</div>
+    <div>安全改善<br><b>2 分</b>（具體可行作法）</div>
    </div>
    <p id="progress" style="font-size:19px;font-weight:700"></p>
   </div>
@@ -67,15 +73,15 @@ footer{text-align:center;color:#5b7a86;margin-top:30px;font-size:16px}
  <!-- 案例作答 -->
  <section id="caseView" hidden>
   <button class="btn white" id="backBtn">← 回案例列表</button>
-  <div class="card tape" id="caseCard">
+  <div class="card" id="caseCard">
    <span class="tag" id="caseTag"></span>
-   <h2 id="caseTitle" style="font-size:clamp(26px,5vw,36px);margin:12px 0"></h2>
+   <h2 id="caseTitle"></h2>
    <p class="scenario" id="caseScenario"></p>
-   <p class="task">📌 任務：找出四個風險線索，逐一說明為什麼有風險，並提出具體的安全改善方法。送出後將鎖定、不能修改。</p>
+   <p class="task">任務：找出四個風險線索，逐一說明為什麼有風險，並提出具體的安全改善方法。送出後將鎖定、不能修改。</p>
   </div>
   <div class="card">
    <div id="riskFields"></div>
-   <label>🛟 安全改善方法（具體、可行、符合授權規範）
+   <label>安全改善方法（具體、可行、符合授權規範）
     <textarea id="improvement" placeholder="例：不上傳真實照片，改用教材圖片，並先查實習單位規範…"></textarea></label>
    <div id="feedback"></div>
    <button class="btn red" id="submitBtn">送出這一案</button>
@@ -85,12 +91,12 @@ footer{text-align:center;color:#5b7a86;margin-top:30px;font-size:16px}
 
  <!-- 總結 -->
  <section id="summary" hidden>
-  <div class="card tape" style="text-align:center">
-   <h2>🏁 四個案例完成！</h2>
+  <div class="card" style="text-align:center">
+   <h2>四個案例完成！</h2>
    <p class="big" id="totalScore"></p>
    <div id="perCase" style="font-size:20px;line-height:1.9"></div>
   </div>
-  <div class="card"><h2>💡 整體建議</h2><ul id="advice" style="font-size:20px;line-height:1.9"></ul>
+  <div class="card"><h2>整體建議</h2><ul id="advice" style="font-size:20px;line-height:1.9"></ul>
    <button class="btn white" id="summaryBack">← 回案例列表</button></div>
  </section>
 
@@ -196,7 +202,7 @@ function renderHome(){
 function openCase(i){
  current=i;var c=CASES[i],locked=state.cases[i];
  $("home").hidden=true;$("summary").hidden=true;$("caseView").hidden=false;
- $("caseCard").className="card tape "+c.cls;
+ $("caseCard").className="card "+c.cls;
  $("caseTag").textContent=c.tag;$("caseTitle").textContent=c.title;$("caseScenario").textContent=c.scenario;
  var rf=$("riskFields");rf.innerHTML="";
  var draft=locked?locked.answers:(state.drafts[i]||{risks:[{},{},{},{}],improvement:""});
