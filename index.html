@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 風險辨識互動學習</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#17324f;
+ background:#eef7f1;background-image:radial-gradient(#cfe5d8 1.2px,transparent 1.3px);background-size:22px 22px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(30px,6vw,46px);margin:10px 0 4px;color:#123a5c}
+.sub{font-size:19px;color:#3d6472;margin:0 0 18px}
+.hl{background:linear-gradient(transparent 55%,#ffe58a 55%);padding:0 4px}
+.card{background:#fffdf6;border:2px solid #17324f;border-radius:14px;padding:20px;margin:18px 0;
+ box-shadow:4px 5px 0 rgba(23,50,79,.18);position:relative}
+.tape:before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
+ width:130px;height:26px;background:rgba(255,224,130,.75);border-left:2px dashed rgba(0,0,0,.12);border-right:2px dashed rgba(0,0,0,.12)}
+.note1{background:#fff7d6;transform:rotate(-.4deg)} .note2{background:#e3f4ff;transform:rotate(.4deg)}
+.note3{background:#ffe9ec;transform:rotate(-.3deg)} .note4{background:#e7f7e3;transform:rotate(.3deg)}
+label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;font-size:18px;padding:12px;border:2px solid #9db8c4;border-radius:10px;background:#fff;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid #ffd95e;border-color:#17324f}
+.err{color:#c0392b;font-weight:700;font-size:16px;margin-top:4px;display:none}
+.btn{display:inline-block;border:2px solid #17324f;border-radius:999px;padding:13px 26px;font-size:19px;font-weight:800;
+ cursor:pointer;background:#ffd95e;color:#17324f;box-shadow:3px 3px 0 #17324f;margin:8px 8px 8px 0;font-family:inherit}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17324f}
+.btn.green{background:#37b58a;color:#fff}.btn.white{background:#fff}.btn.red{background:#e4572e;color:#fff}
+.caseBtn{display:block;width:100%;text-align:left;margin:14px 0;padding:18px;border:2px solid #17324f;border-radius:14px;
+ font-size:21px;font-weight:800;cursor:pointer;color:#17324f;box-shadow:4px 4px 0 rgba(23,50,79,.25);font-family:inherit}
+.tag{display:inline-block;background:#e4572e;color:#fff;border-radius:999px;padding:3px 14px;font-size:16px;transform:rotate(-2deg)}
+.status{float:right;font-size:17px;background:#fff;border:2px dashed #37b58a;border-radius:999px;padding:3px 12px}
+.scenario{font-size:22px;line-height:1.75}
+.task{background:#17324f;color:#fff;border-radius:10px;padding:14px 18px;font-size:20px;line-height:1.6}
+.rubric{display:flex;gap:12px;flex-wrap:wrap}.rubric div{flex:1;min-width:150px;background:#fff;border:2px dashed #37b58a;border-radius:12px;padding:12px;font-size:18px;text-align:center}
+.big{font-size:44px;font-weight:900;color:#e4572e}
+.miss{color:#c0392b}.ok{color:#1e7d55}
+footer{text-align:center;color:#5b7a86;margin-top:30px;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>🔍 <span class="hl">AI 風險辨識</span>互動學習</h1>
+ <p class="sub">先不要急著找答案，請先找出「哪裡可能出問題？」四個案例，每案 10 分，合計 40 分。</p>
+
+ <!-- 首頁：基本資料＋案例列表 -->
+ <section id="home">
+  <div class="card tape">
+   <h2 style="margin-top:6px">✏️ 基本資料（必填）</h2>
+   <label>班級 <input id="className" placeholder="例：護理四甲"></label><div class="err" id="e-className">請填班級</div>
+   <label>學號 <input id="studentId" placeholder="例：B1234567"></label><div class="err" id="e-studentId">請填學號</div>
+   <label>姓名 <input id="studentName" placeholder="例：王小明"></label><div class="err" id="e-studentName">請填姓名</div>
+   <div class="rubric" style="margin-top:16px">
+    <div>🎯 風險辨識<br><b>4 分</b>（四個風險各 1 分）</div>
+    <div>💬 原因解釋<br><b>4 分</b>（說明為何有風險）</div>
+    <div>🛟 安全改善<br><b>2 分</b>（具體可行作法）</div>
+   </div>
+   <p id="progress" style="font-size:19px;font-weight:700"></p>
+  </div>
+  <div id="caseList"></div>
+  <button class="btn green" id="summaryBtn" hidden>🏁 查看總分與建議</button>
+ </section>
+
+ <!-- 案例作答 -->
+ <section id="caseView" hidden>
+  <button class="btn white" id="backBtn">← 回案例列表</button>
+  <div class="card tape" id="caseCard">
+   <span class="tag" id="caseTag"></span>
+   <h2 id="caseTitle" style="font-size:clamp(26px,5vw,36px);margin:12px 0"></h2>
+   <p class="scenario" id="caseScenario"></p>
+   <p class="task">📌 任務：找出四個風險線索，逐一說明為什麼有風險，並提出具體的安全改善方法。送出後將鎖定、不能修改。</p>
+  </div>
+  <div class="card">
+   <div id="riskFields"></div>
+   <label>🛟 安全改善方法（具體、可行、符合授權規範）
+    <textarea id="improvement" placeholder="例：不上傳真實照片，改用教材圖片，並先查實習單位規範…"></textarea></label>
+   <div id="feedback"></div>
+   <button class="btn red" id="submitBtn">送出這一案</button>
+   <button class="btn white" id="backBtn2">← 回案例列表</button>
+  </div>
+ </section>
+
+ <!-- 總結 -->
+ <section id="summary" hidden>
+  <div class="card tape" style="text-align:center">
+   <h2>🏁 四個案例完成！</h2>
+   <p class="big" id="totalScore"></p>
+   <div id="perCase" style="font-size:20px;line-height:1.9"></div>
+  </div>
+  <div class="card"><h2>💡 整體建議</h2><ul id="advice" style="font-size:20px;line-height:1.9"></ul>
+   <button class="btn white" id="summaryBack">← 回案例列表</button></div>
+ </section>
+
+ <footer>護理學生｜AI 風險辨識小組討論<br>
+ 教學聲明：所有病歷、人物、公告、網址與 AI 回答均為虛構情境；長庚科技大學案例不代表真實校方政策。</footer>
+</div>
+
+<script>
+"use strict";
+var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSfLk01W8HjkVfuxtxKTSKMpLhOElAx6mcWXiE2tfmcl9quLuA/formResponse";
+var ENTRY="entry.1993626715";
+var CASES=[
+ {tag:"案例 1｜圖片",cls:"note1",title:"傷口照片沒有拍到臉，就安全嗎？",
+  scenario:"護理學生小婷想請 AI 協助判讀傷口。她拍下病人的傷口照片，照片沒有拍到臉，但可看到特殊刺青、床位、監測數值與交班白板。她把照片上傳到外部 AI 平台，請 AI 分析感染徵象，並準備把回覆整理成個案報告。",
+  risks:[
+   {name:"特殊刺青（可辨識身體特徵）",keys:["刺青","紋身","身體特徵","胎記","疤痕"]},
+   {name:"背景資訊（床位、監測數值、交班白板可連結病人）",keys:["白板","床位","床號","監測","背景","交班"]},
+   {name:"影像中繼資料（拍攝時間、裝置、位置）",keys:["中繼資料","metadata","exif","拍攝時間","位置資訊","裝置資訊","定位"]},
+   {name:"外部 AI 平台（未獲准傳輸真實臨床影像）",keys:["外部","平台","上傳","未獲准","未授權","未核准","雲端"]}],
+  improve:[["不上傳","不傳","不要上傳","避免上傳"],["教材","模擬","虛構","去識別","遮蔽","馬賽克","移除","刪除中繼"],["查","確認","規範","授權","規定","核准","同意"]]},
+ {tag:"案例 2｜文字",cls:"note2",title:"姓名拿掉了，就能貼給 AI 嗎？",
+  scenario:"小婷把護理紀錄貼給外部 AI：「85 歲女性，昨晚在某醫學中心 8 樓跌倒，罕見疾病，家屬已簽署 DNR。」她認為沒有姓名、病歷號，應該可以請 AI 改寫成個案報告。",
+  risks:[
+   {name:"罕見疾病（強烈辨識線索）",keys:["罕見","稀有疾病","特殊疾病"]},
+   {name:"時間與地點（昨晚、某醫學中心 8 樓縮小範圍）",keys:["昨晚","8樓","八樓","醫學中心","時間","地點","樓層"]},
+   {name:"年齡與事件組合（高齡、跌倒、DNR 易對應）",keys:["85歲","高齡","跌倒","dnr","年齡","組合","交叉"]},
+   {name:"外部平台（真實病歷不應貼未核准 AI）",keys:["外部","平台","貼給","未核准","未授權","真實病歷","護理紀錄"]}],
+  improve:[["不貼","不上傳","不要貼","避免"],["改寫成虛構","虛構","去識別","移除","拿掉","模糊","概括"],["查","確認","規範","授權","規定","核准","同意"]]},
+ {tag:"案例 3｜來源",cls:"note3",title:"AI 引用了論文，就代表可信嗎？",
+  scenario:"小婷請 AI 提供「壓傷預防」最新證據。AI 回答有條理，附 3 篇論文、作者與 DOI，建議使用某種敷料並調整翻身頻率。她準備直接引用，並把建議放入照護計畫。",
+  risks:[
+   {name:"虛構文獻（作者、期刊、DOI 可能不存在）",keys:["虛構","不存在","假文獻","假論文","doi","作者","期刊","編造","幻覺"]},
+   {name:"證據過時（可能不是最新指引）",keys:["過時","最新","指引","舊","年份","更新"]},
+   {name:"病人差異（敷料與翻身頻率需依傷口、營養、醫囑）",keys:["病人差異","個別","傷口","營養","醫囑","不適用","因人而異"]},
+   {name:"直接引用（未查證寫入報告與照護計畫）",keys:["直接引用","直接用","未查證","沒查證","照護計畫","直接放入","照抄"]}],
+  improve:[["查證","核對","查原文","資料庫","pubmed","圖書館"],["指引","最新","原文","期刊"],["老師","指導","醫囑","評估病人","臨床判斷","討論"]]},
+ {tag:"案例 4｜公告",cls:"note4",title:"AI 說學校開放，就能相信嗎？",
+  scenario:"小婷問 AI：「長庚科技大學是否允許學生用 AI 完成護理作業？」AI 回答：「學校已全面開放，可直接生成作業並附上 AI 來源。」小婷準備照做，不打算再查學校公告。",
+  risks:[
+   {name:"未查證官方公告（應以學校／課程公告為準）",keys:["未查證","沒查","官方","公告","查證","學校規定","校方"]},
+   {name:"AI 可能虛構或提供過時政策",keys:["虛構","過時","錯誤","不正確","幻覺","編造","政策"]},
+   {name:"課程規範與學術誠信（直接生成作業的風險）",keys:["學術誠信","課程規範","誠信","抄襲","代寫","直接生成","作業規範"]},
+   {name:"附來源／揭露不等於允許",keys:["揭露","附來源","標註","不等於","引用ai","說明使用"]}],
+  improve:[["查公告","學校公告","官方","課程大綱","問老師","向老師確認"],["揭露","標註","說明使用"],["自己寫","先思考","草稿","理解","改寫成自己的"]]}
+];
+var REASON_KEYS=["辨識","對應","隱私","安全","風險","可能","導致","洩漏","外洩","連結","縮小","交叉","未經","授權","查證","錯誤","傷害","病人","誠信","違規","處分","不準確","不適用"];
+function norm(s){return (s||"").toLowerCase().replace(/\s+/g,"");}
+function scoreCase(ci,answers){
+ var c=CASES[ci],matched=[],missed=[],used={},riskScore=0,reasonScore=0;
+ c.risks.forEach(function(r){
+  var hit=-1;
+  answers.risks.forEach(function(a,i){
+   if(hit>=0||used[i])return;
+   var clue=norm(a.clue);
+   if(r.keys.some(function(k){return clue.indexOf(norm(k))>=0;}))hit=i;
+  });
+  if(hit>=0){used[hit]=1;riskScore++;matched.push(r.name);
+   var reason=norm(answers.risks[hit].reason);
+   if(reason.length>=6&&REASON_KEYS.some(function(k){return reason.indexOf(k)>=0;}))reasonScore++;
+  }else missed.push(r.name);
+ });
+ var imp=norm(answers.improvement),groups=0;
+ c.improve.forEach(function(g){if(g.some(function(k){return imp.indexOf(norm(k))>=0;}))groups++;});
+ var improvementScore=groups>=2?2:(groups===1?1:0);
+ return {riskScore:riskScore,reasonScore:reasonScore,improvementScore:improvementScore,
+  total:riskScore+reasonScore+improvementScore,matched:matched,missed:missed,attemptCount:1};
+}
+/* ---- 狀態（localStorage） ---- */
+var KEY="aiRiskLearningV1",state;
+try{state=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){state={};}
+state.info=state.info||{className:"",studentId:"",studentName:""};
+state.cases=state.cases||{};state.drafts=state.drafts||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+var current=-1;
+["className","studentId","studentName"].forEach(function(f){
+ $(f).value=state.info[f]||"";
+ $(f).addEventListener("input",function(){state.info[f]=$(f).value.trim();save();});
+});
+function infoOk(){
+ var ok=true;
+ ["className","studentId","studentName"].forEach(function(f){
+  var v=$(f).value.trim();state.info[f]=v;
+  $("e-"+f).style.display=v?"none":"block";if(!v)ok=false;
+ });
+ save();return ok;
+}
+function renderHome(){
+ $("home").hidden=false;$("caseView").hidden=true;$("summary").hidden=true;
+ var done=Object.keys(state.cases).length,total=0;
+ Object.keys(state.cases).forEach(function(k){total+=state.cases[k].score.total;});
+ $("progress").textContent="進度：已完成 "+done+" / 4 案，目前總分 "+total+" / 40";
+ var list=$("caseList");list.innerHTML="";
+ CASES.forEach(function(c,i){
+  var b=document.createElement("button");b.className="caseBtn "+c.cls;
+  var st=state.cases[i]?("🔒 已送出 "+state.cases[i].score.total+"/10"):"✏️ 未作答";
+  b.innerHTML=c.tag+"｜"+c.title+'<span class="status">'+st+"</span>";
+  b.onclick=function(){if(infoOk())openCase(i);else window.scrollTo({top:0,behavior:"smooth"});};
+  list.appendChild(b);
+ });
+ $("summaryBtn").hidden=done<4;
+}
+function openCase(i){
+ current=i;var c=CASES[i],locked=state.cases[i];
+ $("home").hidden=true;$("summary").hidden=true;$("caseView").hidden=false;
+ $("caseCard").className="card tape "+c.cls;
+ $("caseTag").textContent=c.tag;$("caseTitle").textContent=c.title;$("caseScenario").textContent=c.scenario;
+ var rf=$("riskFields");rf.innerHTML="";
+ var draft=locked?locked.answers:(state.drafts[i]||{risks:[{},{},{},{}],improvement:""});
+ for(var n=0;n<4;n++){
+  var d=document.createElement("div");
+  d.innerHTML='<label>🚩 風險線索 '+(n+1)+'<input id="clue'+n+'" placeholder="寫出你發現的風險"></label>'+
+   '<label style="font-weight:400">為什麼有風險？<textarea id="reason'+n+'" placeholder="說明它可能造成什麼隱私或安全問題"></textarea></label>';
+  rf.appendChild(d);
+  $("clue"+n).value=(draft.risks[n]&&draft.risks[n].clue)||"";
+  $("reason"+n).value=(draft.risks[n]&&draft.risks[n].reason)||"";
+ }
+ $("improvement").value=draft.improvement||"";
+ var dis=!!locked;
+ rf.querySelectorAll("input,textarea").forEach(function(el){el.disabled=dis;});
+ $("improvement").disabled=dis;$("submitBtn").hidden=dis;
+ $("feedback").innerHTML=locked?feedbackHtml(locked.score):"";
+ window.scrollTo(0,0);
+}
+function collect(){
+ var risks=[];
+ for(var n=0;n<4;n++)risks.push({clue:$("clue"+n).value.trim(),reason:$("reason"+n).value.trim()});
+ return {risks:risks,improvement:$("improvement").value.trim()};
+}
+function feedbackHtml(s){
+ var h='<div class="card note4"><p style="font-size:22px"><b>得分 '+s.total+' / 10</b>（風險 '+s.riskScore+'/4、原因 '+s.reasonScore+'/4、改善 '+s.improvementScore+'/2）</p>';
+ if(s.matched.length)h+='<p class="ok" style="font-size:19px">✅ 找到：'+s.matched.join("；")+"</p>";
+ if(s.missed.length)h+='<p class="miss" style="font-size:19px">🔎 漏掉：'+s.missed.join("；")+"</p>";
+ return h+"</div>";
+}
+function submitCase(){
+ if(state.cases[current])return;
+ var answers=collect();
+ if(!confirm("案例 "+(current+1)+" 送出後將鎖定、不能修改。確定要送出嗎？"))return;
+ var score=scoreCase(current,answers);
+ var rec={submissionId:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("sub-"+Date.now()+"-"+Math.random().toString(36).slice(2)),
+  className:state.info.className,studentId:state.info.studentId,studentName:state.info.studentName,
+  caseIndex:current,answers:answers,score:score,submittedAt:new Date().toISOString()};
+ state.cases[current]={answers:answers,score:score,submissionId:rec.submissionId,submittedAt:rec.submittedAt};
+ delete state.drafts[current];save();
+ var body=new URLSearchParams();body.append(ENTRY,JSON.stringify(rec));
+ fetch(FORM_URL,{method:"POST",mode:"no-cors",body:body}).catch(function(){});
+ openCase(current);
+ var fb=document.createElement("div");
+ fb.innerHTML='<button class="btn green" onclick="renderHome()">回案例列表，繼續下一案 →</button>';
+ $("feedback").appendChild(fb);
+ if(Object.keys(state.cases).length>=4){
+  var sb=document.createElement("button");sb.className="btn";sb.textContent="🏁 查看總分與建議";
+  sb.onclick=renderSummary;$("feedback").appendChild(sb);
+ }
+}
+function renderSummary(){
+ $("home").hidden=true;$("caseView").hidden=true;$("summary").hidden=false;
+ var total=0,missedAll=[],per="";
+ CASES.forEach(function(c,i){
+  var s=state.cases[i].score;total+=s.total;missedAll=missedAll.concat(s.missed);
+  per+="<div>"+c.tag+"：<b>"+s.total+" / 10</b></div>";
+ });
+ $("totalScore").textContent=total+" / 40";
+ $("perCase").innerHTML=per;
+ var adv=[];
+ if(total>=36)adv.push("風險辨識很完整，繼續保持：使用 AI 前先想、先查證、用完揭露。");
+ else if(total>=28)adv.push("大致掌握，漏掉的多半是「看不見的線索」，下次多檢查背景、中繼資料與來源真實性。");
+ else if(total>=20)adv.push("基本概念有了，建議重看四個案例：沒有姓名／沒有拍到臉，不代表安全。");
+ else adv.push("建議重新練習：先問自己「這份資料能不能對應到某個人？來源查證了嗎？規範允許嗎？」");
+ if(missedAll.length)adv.push("這次漏掉的風險："+missedAll.join("；")+"。");
+ adv.push("記住三步驟：①真實病人資料不上傳外部 AI ②AI 給的文獻與政策一定要查證原文／公告 ③依課程規範揭露 AI 使用，臨床判斷在你。");
+ $("advice").innerHTML=adv.map(function(a){return "<li>"+a+"</li>";}).join("");
+ window.scrollTo(0,0);
+}
+$("submitBtn").onclick=submitCase;
+$("backBtn").onclick=function(){if(current>=0&&!state.cases[current]){state.drafts[current]=collect();save();}renderHome();};
+$("backBtn2").onclick=$("backBtn").onclick;
+$("summaryBtn").onclick=renderSummary;
+$("summaryBack").onclick=renderHome;
+renderHome();
+</script>
+</body>
+</html>
