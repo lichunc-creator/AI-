@@ -228,7 +228,7 @@ function feedbackHtml(s){
 function submitCase(){
  if(state.cases[current])return;
  var answers=collect();
- if(!confirm("案例 "+(current+1)+" 送出後將鎖定、不能修改。確定要送出嗎？"))return;
+ if(!window._confirming){window._confirming=true;var b=document.querySelector("[onclick='submitCase()']");if(b){b.textContent="確定送出案例 "+(current+1)+" 並鎖定（不能修改）";b.style.background="#c2410c";}var fb=$("feedback");if(fb)fb.innerHTML='<div class="card note3"><p style="font-size:20px"><b>案例 '+(current+1)+' 送出後將鎖定、不能修改。</b>確定要送出嗎？再按一次下方按鈕即可送出，或繼續填寫。</p></div>';return;}window._confirming=false;
  var score=scoreCase(current,answers);
  var rec={submissionId:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("sub-"+Date.now()+"-"+Math.random().toString(36).slice(2)),
   className:state.info.className,studentId:state.info.studentId,studentName:state.info.studentName,
