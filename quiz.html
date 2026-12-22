@@ -29,7 +29,7 @@ input:focus{outline:3px solid #bfe8e2;border-color:#0d9488}
 .btn.white{background:#fff;color:#0d9488;border:2.5px solid #0d9488;box-shadow:none}
 </style></head><body><div class="wrap">
 <h1><span class="hl">課堂搶答</span> ⚡</h1>
-<p class="sub">老師出題後，輸入 <b>4 位題號碼</b>，自己打字寫答案，按送出搶答。每題每人只能送一次，送出就鎖定！</p>
+<p class="sub">老師出題後，輸入 <b>4 位題號碼</b>，五個答案區分次打字送出，每區只能送一次，送出就鎖定！</p>
 
 <div class="card"><h2 style="margin:4px 0">基本資料 <span class="star">＊必填</span></h2>
 <label>班級 <span class="star">＊</span></label><input id="cls" autocomplete="off">
@@ -42,14 +42,12 @@ input:focus{outline:3px solid #bfe8e2;border-color:#0d9488}
 <div class="err" id="err2" style="text-align:center">請輸入 4 位題號碼</div>
 <p class="small" id="timer">輸入題號碼後開始計時，打完答案按送出</p></div>
 
-<div class="card"><h2 style="margin:4px 0">你的答案 <span class="star">＊至少填一個</span></h2>
-<label>答案1</label><textarea id="answer1" rows="2" maxlength="300" placeholder="答案1…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea>
-<label>答案2</label><textarea id="answer2" rows="2" maxlength="300" placeholder="答案2…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea>
-<label>答案3</label><textarea id="answer3" rows="2" maxlength="300" placeholder="答案3…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea>
-<label>答案4</label><textarea id="answer4" rows="2" maxlength="300" placeholder="答案4…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea>
-<label>答案5</label><textarea id="answer5" rows="2" maxlength="300" placeholder="答案5…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea>
-<div class="err" id="err3">至少填一個答案喔！</div>
-<button class="btn" id="submitBtn" style="font-size:26px;padding:20px">⚡ 送出搶答</button></div>
+<p class="sub" style="font-weight:900">五個答案分次送出：想好一個先送一個，每區送出後鎖定。</p>
+<div class="card"><h2 style="margin:4px 0">答案1</h2><textarea id="answer1" rows="2" maxlength="300" placeholder="答案1…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea><button class="btn slotBtn" data-slot="1" id="submit1" style="font-size:24px;padding:18px">⚡ 送出答案1</button><p class="small" id="slotStatus1"></p></div>
+<div class="card"><h2 style="margin:4px 0">答案2</h2><textarea id="answer2" rows="2" maxlength="300" placeholder="答案2…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea><button class="btn slotBtn" data-slot="2" id="submit2" style="font-size:24px;padding:18px">⚡ 送出答案2</button><p class="small" id="slotStatus2"></p></div>
+<div class="card"><h2 style="margin:4px 0">答案3</h2><textarea id="answer3" rows="2" maxlength="300" placeholder="答案3…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea><button class="btn slotBtn" data-slot="3" id="submit3" style="font-size:24px;padding:18px">⚡ 送出答案3</button><p class="small" id="slotStatus3"></p></div>
+<div class="card"><h2 style="margin:4px 0">答案4</h2><textarea id="answer4" rows="2" maxlength="300" placeholder="答案4…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea><button class="btn slotBtn" data-slot="4" id="submit4" style="font-size:24px;padding:18px">⚡ 送出答案4</button><p class="small" id="slotStatus4"></p></div>
+<div class="card"><h2 style="margin:4px 0">答案5</h2><textarea id="answer5" rows="2" maxlength="300" placeholder="答案5…" style="width:100%;font-size:22px;padding:14px;border:2px solid #c9d8e4;border-radius:16px;font-family:inherit;color:#12355b;background:#fbfefd;resize:vertical"></textarea><button class="btn slotBtn" data-slot="5" id="submit5" style="font-size:24px;padding:18px">⚡ 送出答案5</button><p class="small" id="slotStatus5"></p></div>
 <div class="status" id="status">等老師出題中…</div>
 <button class="btn white" id="nextBtn" style="display:none">下一題（清除題號碼）</button>
 <button class="btn white" id="resetBtn">清除本機紀錄（換下一位學生）</button>
@@ -58,7 +56,7 @@ input:focus{outline:3px solid #bfe8e2;border-color:#0d9488}
 <script>
 var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSeHleRwj4Odg3jkvaCC1M7gLpCJmEAU7NwmPp3zNSf1QDh5OQ/formResponse";
 var ENTRY="entry.1074950931";
-var KEY="quiz-buzzer-v3";
+var KEY="quiz-buzzer-v4";
 var state={};try{state=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
 state.done=state.done||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
@@ -77,25 +75,28 @@ $("code").oninput=function(){
   refreshLock();
 };
 function refreshLock(){
-  var code=$("code").value.trim(),done=state.done[code];
-  for(var i=1;i<=5;i++)$("answer"+i).disabled=!!done;$("submitBtn").disabled=!!done;
-  if(done){var arr=Array.isArray(done)?done:[done];for(var i=1;i<=5;i++)$("answer"+i).value=arr[i-1]||"";$("status").innerHTML="✅ 第 "+code+" 題已送出<br>等老師判定";$("nextBtn").style.display="block";}
+  var code=$("code").value.trim(),done=(state.done[code]||{});
+  for(var i=1;i<=5;i++){var d=done[i];$("answer"+i).disabled=!!d;$("submit"+i).disabled=!!d;
+    if(d){$("answer"+i).value=d.text;$("slotStatus"+i).textContent="✅ 已送出"+(d.elapsed!=null?"，用時 "+fmt(d.elapsed):"");}}
+  var n=Object.keys(done).length;
+  if(n>0){$("status").innerHTML="第 "+code+" 題已送出 "+n+" / 5 個答案";$("nextBtn").style.display="block";}
 }
-$("submitBtn").onclick=function(){
-  var cls=$("cls").value.trim(),sid=$("sid").value.trim(),name=$("name").value.trim(),code=$("code").value.trim(),answers=[1,2,3,4,5].map(function(i){return $("answer"+i).value.trim();}),ans=answers.filter(Boolean).join(" / ");
+document.querySelectorAll(".slotBtn").forEach(function(btn){btn.onclick=function(){
+  var slot=btn.dataset.slot;
+  var cls=$("cls").value.trim(),sid=$("sid").value.trim(),name=$("name").value.trim(),code=$("code").value.trim(),ans=$("answer"+slot).value.trim();
   $("err1").style.display=(cls&&sid&&name)?"none":"block";
   $("err2").style.display=/^\d{4}$/.test(code)?"none":"block";
-  $("err3").style.display=ans?"none":"block";
-  if(!(cls&&sid&&name&&/^\d{4}$/.test(code)&&ans))return;
-  if(state.done[code])return;
+  if(!(cls&&sid&&name&&/^\d{4}$/.test(code)))return;
+  if(!ans){$("slotStatus"+slot).textContent="答案"+slot+"不能空白喔！";return;}
+  state.done[code]=state.done[code]||{};
+  if(state.done[code][slot])return;
   var now=Date.now(),elapsed=startAt?(now-startAt)/1000:null;
-  var payload={type:"quiz",submissionId:"Q"+now+"-"+Math.random().toString(36).slice(2,8),roundCode:code,className:cls,studentId:sid,studentName:name,answerText:ans,answer:ans,answers:answers,elapsedSec:elapsed,submittedAt:new Date(now).toISOString()};
+  var payload={type:"quiz",submissionId:"Q"+now+"-"+Math.random().toString(36).slice(2,8),roundCode:code,slot:Number(slot),className:cls,studentId:sid,studentName:name,answerText:ans,answer:ans,elapsedSec:elapsed,submittedAt:new Date(now).toISOString()};
   var body=new URLSearchParams();body.append(ENTRY,JSON.stringify(payload));
   fetch(FORM_URL,{method:"POST",mode:"no-cors",body:body}).catch(function(){});
-  state.done[code]=answers;save();clearInterval(timerInt);
-  $("timer").textContent=elapsed!==null?("用時 "+fmt(elapsed)):"已送出";refreshLock();
-};
-$("nextBtn").onclick=function(){$("code").value="";for(var i=1;i<=5;i++)$("answer"+i).value="";startAt=null;$("nextBtn").style.display="none";
+  state.done[code][slot]={text:ans,elapsed:elapsed};save();refreshLock();
+};});
+$("nextBtn").onclick=function(){$("code").value="";for(var i=1;i<=5;i++){$("answer"+i).value="";$("answer"+i).disabled=false;$("submit"+i).disabled=false;$("slotStatus"+i).textContent="";}startAt=null;$("nextBtn").style.display="none";
   $("status").textContent="等老師出題中…";$("timer").textContent="輸入題號碼後開始計時，打完答案按送出";refreshLock();$("code").focus();};
 $("resetBtn").onclick=function(){if(!window._r){window._r=true;$("resetBtn").textContent="確定清除？再按一次";return;}
   try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
