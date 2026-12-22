@@ -61,6 +61,7 @@ footer{text-align:center;color:#5b7a86;margin-top:30px;font-size:16px}
   </div>
   <div id="caseList"></div>
   <button class="btn green" id="summaryBtn" hidden>🏁 查看總分與建議</button>
+  <button class="btn" id="resetBtn" style="background:#fff;color:#b91c1c;border:2px solid #b91c1c">🧹 清除本機紀錄（換下一位學生）</button>
  </section>
 
  <!-- 案例作答 -->
@@ -269,6 +270,7 @@ $("submitBtn").onclick=submitCase;
 $("backBtn").onclick=function(){if(current>=0&&!state.cases[current]){state.drafts[current]=collect();save();}renderHome();};
 $("backBtn2").onclick=$("backBtn").onclick;
 $("summaryBtn").onclick=renderSummary;
+$("resetBtn").onclick=function(){if(!window._resetting){window._resetting=true;$("resetBtn").textContent="確定清除？再按一次將清空基本資料與所有作答分數";return;}try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
 $("summaryBack").onclick=renderHome;
 renderHome();
 </script>
